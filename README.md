@@ -1,36 +1,124 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# E-commerce Admin Dashboard
+
+A minimalist admin dashboard for e-commerce systems built with Next.js, TypeScript, Tailwind CSS, TanStack Query, and more.
+
+## Features
+
+- **Authentication**: JWT-based authentication with auto refresh
+- **Dashboard**: Key metrics display (revenue today, orders today, low stock products)
+- **Products Management**: CRUD operations, publish/unpublish, preview in storefront
+- **Orders Management**: View and update order status
+- **User Management**: View users with role-based access control
+- **Settings**: Update shop name, logo, and timezone
+- **Responsive Design**: Works on mobile and desktop
+- **Dark Mode**: Toggle between light and dark themes
+
+## Tech Stack
+
+- **Frontend**: Next.js 15 with App Router
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS
+- **State Management**: React Query (TanStack Query)
+- **HTTP Client**: Axios
+- **Form Handling**: React Hook Form
+- **Mock API**: MSW (Mock Service Worker)
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 18+ and npm/yarn
+
+### Installation
+
+1. Clone the repository
+2. Install dependencies:
+
+```bash
+cd ecommerappadmin
+npm install
+```
+
+3. Create a `.env.local` file in the root directory with the following variables:
+
+```
+NEXT_PUBLIC_API_BASE=http://localhost:8080
+NEXT_PUBLIC_STORE_URL=http://localhost:3000
+```
+
+### Running the App
+
+#### Development Mode with Mock API
+
+```bash
+# Make sure MSW is initialized first
+npx msw init public --save
+
+# Then start the development server
+npm run mock
+```
+
+This will start the development server with MSW to mock API responses.
+
+#### Development Mode with Real API
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Make sure your Spring Boot API is running at the URL specified in `NEXT_PUBLIC_API_BASE`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Build for Production
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+```
 
-## Learn More
+## Mock Credentials
 
-To learn more about Next.js, take a look at the following resources:
+When running with mock API, you can use the following credentials:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Admin User**:
+  - Email: admin@example.com
+  - Password: password
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Staff User**:
+  - Email: staff@example.com
+  - Password: password
 
-## Deploy on Vercel
+## API Contract
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The dashboard expects the following API endpoints:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Authentication**:
+  - `POST /api/auth/login` → `{accessToken, refreshToken, user}`
+  - `POST /api/auth/refresh` → `{accessToken}`
+
+- **Dashboard**:
+  - `GET /api/admin/stats/overview?from=&to=` → `{revenueToday, ordersToday, lowStockCount}`
+
+- **Products**:
+  - `GET /api/admin/products?query=&page=&size=`
+  - `POST /api/admin/products`
+  - `GET/PUT/DELETE /api/admin/products/{id}`
+  - `POST /api/admin/products/{id}/publish {published:boolean}`
+
+- **File Upload**:
+  - `POST /api/admin/uploads` (multipart) → `{url}`
+
+- **Orders**:
+  - `GET /api/admin/orders?status=&page=&size=`
+  - `GET /api/admin/orders/{id}`
+  - `POST /api/admin/orders/{id}/transition {toStatus}`
+
+- **Users**:
+  - `GET /api/admin/users`
+
+- **Settings**:
+  - `GET/PUT /api/admin/settings`
+
+## Role-Based Access Control
+
+- **Admin**: Full access to all features
+- **Staff**: Cannot delete products or access user management and settings
